@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For my Pushtu</title>
+<meta name="claude:search" content="An animated heart made of the words i love you my pushtu. It grows from tiny to full size, then beats, on a dark burgundy background. Tap to replay.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:#1a070e;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="i love you my pushtu, made by uktam" role="img"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const T="iloveyoumypushtu♥",MSG="i love you my pushtu";
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,start=performance.now(),dots=[],petals=[];
+function inside(u,v){return Math.pow(u*u+v*v-1,3)-u*u*v*v*v<=0}
+function size(){
+  const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;
+  c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  dots=[];let i=0;
+  for(let v=1.3;v>=-1.05;v-=.064){
+    for(let u=-1.2;u<=1.2;u+=.046){
+      const ch=T[i%T.length];
+      if(!inside(u,v)){continue}
+      i++;
+      const l=Math.max(0,1-Math.hypot(u+.45,v-.55)/1.5);
+      dots.push({u,v,ch,l,p:Math.random()*6.3});
+    }
+  }
+  petals=Array.from({length:22},()=>({x:Math.random(),y:Math.random(),r:2+Math.random()*4,s:.02+Math.random()*.04}));
+}
+function draw(now){
+  const t=still?9.5:(now-start)/1000,B=10,a=Math.max(0,t-B);
+  x.fillStyle='#1a070e';x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.6);
+  g.addColorStop(0,'#4a1022');g.addColorStop(1,'rgba(26,7,14,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(const p of petals){
+    const y=(p.y+t*p.s)%1;
+    x.fillStyle='rgba(230,80,110,.35)';x.beginPath();
+    x.ellipse(p.x*W+Math.sin(t+p.r)*12,y*H,p.r,p.r*1.5,t+p.r,0,6.3);x.fill();
+  }
+  const k=Math.min(1,t/6),e=1-Math.pow(1-k,3);
+  const beat=k<1||a?0:.045*(Math.pow(Math.max(0,Math.sin(t*4.5)),8)+.6*Math.pow(Math.max(0,Math.sin(t*4.5-.9)),8));
+  const R=Math.min(W*.39,H*.27)*(.08+.92*e)*(1+beat);
+  x.textAlign='center';x.textBaseline='middle';
+  x.font=`bold ${Math.max(2,R*.062)}px monospace`;
+  const cy=H*.47,fly=1-Math.exp(-a*1.6);
+  if(a<3)for(const d of dots){
+    const tw=Math.sin(t*2+d.p)*5,sp=1+fly*(.8+(d.p%1)*1.8);
+    x.globalAlpha=Math.max(0,1-a/3);
+    x.fillStyle=`hsl(${346+d.l*6+(a?d.p*9:0)} ${75+d.l*15}% ${38+d.l*40+tw+(a?20:0)}%)`;
+    x.fillText(d.ch,W/2+d.u*R*sp,cy-(d.v-.12)*R*sp+a*a*30);
+  }
+  x.globalAlpha=1;
+  if(a>.8){
+    for(let j=0;j<4;j++){
+      const q=a-.8+j*.55,n=Math.floor(q/2.2),age=q%2.2;
+      const r=s=>{const z=Math.sin((n*7+j*13+s)*91.7)*4375.5;return z-Math.floor(z)};
+      const fx=W*(.15+.7*r(1)),fy=H*(.2+.5*r(2)),hue=[345,20,45,310][(n+j)%4];
+      const rad=Math.min(W,H)*.28*(1-Math.exp(-age*2.5));
+      x.globalAlpha=Math.max(0,1-age/2.2);x.fillStyle=`hsl(${hue} 95% 70%)`;
+      x.font='14px monospace';
+      for(let s=0;s<44;s++){
+        const an=s/44*6.283,m=rad*(s%2?1:.6);
+        x.fillText('♥',fx+Math.cos(an)*m,fy+Math.sin(an)*m+age*age*18);
+      }
+    }
+    x.globalAlpha=1;
+  }
+  let fs=Math.min(32,W*.07);
+  x.font=`bold ${fs}px monospace`;x.fillStyle='#ffd9e0';
+  x.shadowColor='#ff4d6d';x.shadowBlur=14;
+  const sw=x.measureText(' ').width;
+  let left=W/2-x.measureText(MSG).width/2;
+  MSG.split(' ').forEach((word,j)=>{
+    const w=x.measureText(word).width,m=Math.min(1,Math.max(0,(t-5-j*.7)/1.2)),s=1-Math.pow(1-m,3);
+    if(m>0){
+      x.save();x.globalAlpha=Math.min(1,m*3);
+      x.translate(W/2+(left+w/2-W/2)*s,cy+(H*.13-cy)*s);
+      x.scale(.2+.8*s,.2+.8*s);x.fillText(word,0,0);x.restore();
+    }
+    left+=w+sw;
+  });
+  x.shadowBlur=0;
+  x.font=`italic ${fs*.65}px Georgia,serif`;x.fillStyle='#d99aa8';
+  x.fillText('made by uktam',W/2,H-Math.max(36,H*.08));
+  if(!still)requestAnimationFrame(draw);
+}
+function go(){size();requestAnimationFrame(draw)}
+go();
+addEventListener('resize',()=>{size();if(still)requestAnimationFrame(draw)});
+c.onclick=()=>{start=performance.now()};
+</script>
+</body>
+</html>
