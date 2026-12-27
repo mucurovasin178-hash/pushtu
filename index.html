@@ -89,7 +89,7 @@ function draw(now){
   });
   x.shadowBlur=0;
   x.font=`italic ${fs*.65}px Georgia,serif`;x.fillStyle='#d99aa8';
-  x.fillText('made by uktam',W/2,H-Math.max(36,H*.08));
+  x.fillText('made by uktam',W/2,H-228);
   if(!still)requestAnimationFrame(draw);
 }
 function go(){size();requestAnimationFrame(draw)}
@@ -97,5 +97,14 @@ go();
 addEventListener('resize',()=>{size();if(still)requestAnimationFrame(draw)});
 c.onclick=()=>{start=performance.now()};
 </script>
+<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:200px;height:200px;border-radius:12px;overflow:hidden"><div id="yt"></div></div>
+<script>
+let played=false;
+function onYouTubeIframeAPIReady(){
+  new YT.Player('yt',{width:200,height:200,videoId:'1kUAAsqAz30',playerVars:{playsinline:1,rel:0},
+    events:{onStateChange:e=>{if(e.data===1&&!played){played=true;start=performance.now()}}}});
+}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
